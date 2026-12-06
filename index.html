@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI-901 한국어 연습 평가 시스템 (오프라인)</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#14253d;font:16px/1.6 system-ui,sans-serif}button,select{font:inherit}button,a,select{touch-action:manipulation}button{cursor:pointer;border:1px solid #d4deeb;background:white;color:#14253d;border-radius:9px;padding:10px 16px}button:hover{border-color:#2563eb}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}.primary{background:#1554b8;border-color:#1554b8;color:white;font-weight:700}.shell{max-width:1180px;margin:auto;padding:24px}.top{background:#102846;color:white}.top .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}.brand{font-weight:800;letter-spacing:-.5px}.sub{font-size:13px;color:#b7cce9}.hero{background:#173e70;color:white;border-radius:18px;padding:32px;margin:16px 0 24px}.hero h1{font-size:clamp(24px,4vw,38px);line-height:1.25;margin:8px 0}.hero p{max-width:720px;color:#dbeafe}.eyebrow{font-size:13px;font-weight:800;letter-spacing:1.5px;color:#94c5ff}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.nav button.active{background:#dbeafe;border-color:#93b9ee;color:#164c9b;font-weight:700}.stats,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.stat,.module,.panel{background:white;border:1px solid #dae3ef;border-radius:14px;padding:20px}.stat strong{display:block;font-size:28px;color:#1554b8}.module{display:flex;flex-direction:column;gap:10px}.module h3{margin:0;line-height:1.45}.module p{margin:0;color:#52647b;font-size:14px}.module button{margin-top:auto;text-align:left}.bar{height:7px;background:#e3eaf5;border-radius:10px;overflow:hidden}.bar i{display:block;background:#2470cb;height:100%}.muted{color:#52647b;font-size:14px}.tag{display:inline-block;color:#1554b8;background:#e9f2ff;padding:3px 9px;border-radius:6px;font-size:13px;font-weight:700}.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.between{justify-content:space-between}.question{max-width:850px;margin:auto}.question h2{font-size:clamp(20px,3vw,26px)}.choice{display:flex;gap:12px;align-items:flex-start;border:1px solid #d4deeb;border-radius:10px;padding:16px;margin:10px 0;cursor:pointer}.choice input{accent-color:#1554b8;margin-top:6px;flex:none}.choice:has(input:checked){background:#edf5ff;border-color:#2563eb}.choice.good{background:#e9f8ef;border-color:#28915a}.choice.bad{background:#fff1ef;border-color:#c7534a}.feedback{background:#edf4fc;padding:16px;border-radius:9px;margin:16px 0}.nums{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.nums button{padding:5px 10px}.nums .answered{background:#dbeafe}.nums .current{border:2px solid #1554b8}.score{font-size:48px;font-weight:800;color:#1554b8}.review{border-top:1px solid #dce5ef;padding:15px 0}footer{padding:25px 0;color:#52647b;font-size:14px}a{color:#1554b8}select{padding:8px;border:1px solid #b9c8dc;border-radius:8px;background:white} @media(max-width:520px){.shell{padding:14px}.hero{padding:22px}.top .shell{align-items:flex-start}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.stat strong{font-size:22px}.panel{padding:15px}.brand{font-size:15px}.row button{flex:1}}
+</style></head><body><header class="top"><div class="shell"><div><div class="brand">AI-901 · LEARNING LAB</div><div class="sub">한국어 연습 평가 시스템 · 오프라인 버전</div></div><button id="lang" aria-label="언어 전환">English</button></div></header><main class="shell" id="app"></main><script>
+// Original study propositions: Korean and English, term and meaning.
+const modules=[
+["AI 개념 소개","Introduction to AI concepts",[
+["공정성","Fairness","집단별 오류율을 비교하고 차별 위험을 줄인다","Compare error rates across groups and mitigate discrimination"],
+["신뢰성 및 안전","Reliability and safety","실패 상황을 시험하고 위험한 출력을 완화한다","Test failure cases and mitigate harmful outputs"],
+["개인정보 및 보안","Privacy and security","민감한 데이터에 대한 접근을 제한한다","Restrict access to sensitive data"],
+["포용성","Inclusiveness","다양한 능력과 환경을 가진 사용자가 접근할 수 있게 한다","Support access for people with diverse abilities and circumstances"],
+["투명성","Transparency","AI 사용 사실과 시스템의 한계를 알린다","Disclose AI use and system limitations"],
+["책임성","Accountability","AI 시스템에 대한 인간의 감독과 책임을 정한다","Establish human oversight and responsibility"]]],
+["생성형 AI와 에이전트","Introduction to generative AI and agents",[
+["대규모 언어 모델","Large language model","문맥을 기반으로 다음 토큰의 확률을 예측한다","Predict probabilities of next tokens from context"],
+["토큰","Token","모델이 처리하는 텍스트의 단위이다","A unit of text processed by a model"],
+["시스템 프롬프트","System prompt","모델의 역할과 응답 제약을 지정한다","Specify model role and response constraints"],
+["AI 에이전트","AI agent","목표에 맞춰 모델을 사용하고 도구를 호출할 수 있다","Use a model and potentially call tools to pursue a goal"],
+["온도","Temperature","생성 과정에서 출력의 무작위성에 영향을 준다","Influence randomness during generation"]]],
+["자연어 처리 개념","Introduction to natural language processing concepts",[
+["감성 분석","Sentiment analysis","텍스트의 긍정 또는 부정 등 정서적 경향을 판별한다","Identify sentiment such as positive or negative"],
+["개체 인식","Named entity recognition","텍스트에서 사람이나 장소 같은 개체를 찾는다","Identify entities such as people and places"],
+["핵심 구문 추출","Key phrase extraction","문서의 주요 표현을 식별한다","Identify salient phrases in a document"],
+["요약","Summarization","긴 텍스트의 핵심 내용을 축약한다","Condense the main points of a longer text"],
+["텍스트 분류","Text classification","텍스트를 미리 정한 범주에 할당한다","Assign text to predefined categories"]]],
+["AI 음성 개념","Introduction to AI speech concepts",[
+["음성 인식","Speech recognition","발화 음성을 텍스트로 변환한다","Convert spoken audio to text"],
+["음성 합성","Speech synthesis","텍스트를 들을 수 있는 음성으로 만든다","Convert text into audible speech"],
+["음성 번역","Speech translation","발화의 내용을 다른 언어로 변환한다","Translate spoken content into another language"],
+["발화 언어","Spoken language","음성 인식에서 올바른 언어 설정이 정확도에 영향을 줄 수 있다","Correct language configuration can affect recognition accuracy"],
+["음성 선택","Voice selection","합성 음성의 발음과 음색을 선택한다","Select pronunciation and timbre for synthesized speech"]]],
+["컴퓨터 비전 개념","Introduction to computer vision concepts",[
+["이미지 분류","Image classification","전체 이미지에 범주를 할당한다","Assign a class to the whole image"],
+["객체 탐지","Object detection","이미지에서 객체의 위치와 종류를 식별한다","Identify object locations and classes in an image"],
+["OCR","Optical character recognition","이미지에 표시된 문자를 텍스트로 읽는다","Read visible characters in an image as text"],
+["이미지 캡션","Image captioning","이미지 내용을 자연어로 설명한다","Describe image content in natural language"],
+["이미지 생성","Image generation","텍스트 지시 등을 기반으로 새 이미지를 만든다","Create new images from instructions such as text"]]],
+["AI 기반 정보 추출 개념","Introduction to AI-powered information extraction concepts",[
+["구조화 추출","Structured extraction","비정형 콘텐츠를 지정된 필드에 대응시킨다","Map unstructured content to specified fields"],
+["스키마","Schema","추출할 필드의 이름과 데이터 형식을 정의한다","Define the names and types of fields to extract"],
+["문서 분석","Document analysis","문서의 텍스트와 레이아웃 정보를 활용한다","Use document text and layout information"],
+["검증","Validation","추출 값이 원본과 일치하는지 확인한다","Check extracted values against the source"],
+["비정형 데이터","Unstructured data","고정된 표 형식으로 정리되지 않은 콘텐츠이다","Content not organized into a fixed tabular format"]]],
+["검색 증강 생성 개념","Introduction to retrieval-augmented generation concepts",[
+["임베딩","Embedding","의미적 특성을 수치 벡터로 표현한다","Represent semantic characteristics as numeric vectors"],
+["청킹","Chunking","긴 문서를 작은 검색 단위로 나눈다","Split long documents into smaller retrieval units"],
+["벡터 검색","Vector search","벡터 유사성을 이용하여 관련 콘텐츠를 찾는다","Find relevant content using vector similarity"],
+["그라운딩","Grounding","검색된 근거를 모델의 답변 생성에 제공한다","Provide retrieved evidence to the model for its response"],
+["인용","Citation","사용자가 답변의 근거 자료를 확인하도록 돕는다","Help users inspect supporting sources"]]],
+["Azure AI 시작","Get started with AI in Azure",[
+["Foundry 프로젝트","Foundry project","AI 개발에 필요한 리소스와 작업을 조직한다","Organize resources and work for AI development"],
+["모델 카탈로그","Model catalog","사용할 AI 모델과 기능을 탐색한다","Explore available AI models and their capabilities"],
+["배포","Deployment","선택한 모델을 애플리케이션에서 호출할 수 있게 구성한다","Configure a selected model for application inference"],
+["엔드포인트","Endpoint","클라이언트가 서비스에 요청하는 주소이다","An address clients use to send service requests"],
+["인증","Authentication","서비스를 호출하는 주체의 신원을 확인한다","Verify the identity of an entity calling a service"]]],
+["Azure 생성형 AI와 에이전트","Get started with generative AI and agents in Azure",[
+["플레이그라운드","Playground","코드를 작성하기 전에 모델 응답을 시험한다","Test model responses before writing code"],
+["사용자 프롬프트","User prompt","현재 요청의 작업이나 질문을 전달한다","Convey the task or question for the current request"],
+["SDK","Software development kit","코드에서 서비스 기능을 호출할 수 있는 라이브러리를 제공한다","Provide libraries for calling service capabilities from code"],
+["도구 연결","Tool connection","에이전트가 외부 기능을 사용할 수 있게 구성한다","Configure an agent to use external capabilities"],
+["모델 선택","Model selection","작업 요구 사항에 맞는 입력과 출력 기능을 비교한다","Compare input and output capabilities against task requirements"]]],
+["Azure 텍스트 분석","Get started with text analysis in Azure",[
+["Azure Language","Azure Language","텍스트 감성 및 개체 같은 언어 분석 기능을 제공한다","Provide language analysis such as sentiment and entities"],
+["문서 입력","Document input","분석 서비스에 처리할 텍스트를 전달한다","Pass text to an analysis service"],
+["감성 결과","Sentiment result","분석된 문서의 정서 분류를 확인한다","Inspect sentiment labels for analyzed documents"],
+["개체 결과","Entity result","검출한 개체의 텍스트와 범주를 확인한다","Inspect detected entity text and categories"],
+["오류 처리","Error handling","요청 실패를 감지하여 원인을 확인하고 대응한다","Detect and handle request failures"]]],
+["Azure 음성 시작","Get started with speech in Azure",[
+["Azure Speech","Azure Speech","음성 인식과 합성을 지원하는 서비스이다","A service supporting speech recognition and synthesis"],
+["마이크 입력","Microphone input","실시간 음성 인식에 발화 데이터를 전달한다","Provide spoken audio for live speech recognition"],
+["오디오 파일 입력","Audio file input","저장된 음성 녹음을 인식에 사용한다","Use a saved audio recording for recognition"],
+["SSML","Speech Synthesis Markup Language","합성 음성의 발음과 속도 등을 조정하는 마크업이다","Markup for controlling synthesized speech such as pronunciation and rate"],
+["인식 결과 확인","Recognition result handling","인식 성공 여부와 변환된 텍스트를 확인한다","Check recognition success and transcribed text"]]],
+["Azure 컴퓨터 비전","Get started with computer vision in Azure",[
+["멀티모달 모델","Multimodal model","텍스트와 이미지 등 여러 종류의 입력을 처리할 수 있다","Can process multiple types of input such as text and images"],
+["이미지 입력 프롬프트","Image input prompt","이미지와 질문을 함께 제공해 시각적 정보를 분석한다","Provide an image together with a question for analysis"],
+["생성 프롬프트","Generation prompt","원하는 시각적 결과를 텍스트 등으로 구체화한다","Describe desired visual output using text or other inputs"],
+["영상 생성 모델","Video generation model","지시에 따라 영상 콘텐츠를 생성한다","Generate video content based on instructions"],
+["콘텐츠 안전","Content safety","위험하거나 부적절한 시각적 출력을 평가하고 완화한다","Evaluate and mitigate harmful or inappropriate visual outputs"]]],
+["Azure 정보 추출","Get started with AI-powered information extraction in Azure",[
+["Azure Content Understanding","Azure Content Understanding","문서 및 여러 미디어에서 정보를 추출한다","Extract information from documents and other media"],
+["분석기","Analyzer","콘텐츠 분석 작업과 추출 필드를 설정한다","Configure content analysis tasks and extraction fields"],
+["송장 필드","Invoice fields","문서에서 금액이나 날짜 등 지정된 값을 추출한다","Extract specified values such as amounts or dates from documents"],
+["오디오 정보 추출","Audio information extraction","음성의 내용에서 필요한 정보를 찾아 구조화한다","Extract and structure information from audio content"],
+["비디오 정보 추출","Video information extraction","영상 콘텐츠에서 요구된 정보를 찾아낸다","Identify requested information in video content"]]],
+["Microsoft Foundry IQ","Get started with Microsoft Foundry IQ",[
+["지식 기반","Knowledge base","에이전트가 조직의 관련 정보를 검색할 수 있게 한다","Enable agents to retrieve relevant organizational information"],
+["검색 소스","Knowledge source","검색할 데이터의 출처를 설정한다","Configure the origin of searchable data"],
+["근거 기반 답변","Grounded response","검색 결과를 활용하여 답변을 생성한다","Generate responses using retrieved results"],
+["접근 제어","Access control","사용자가 허용된 정보에만 접근하도록 제한한다","Restrict users to authorized information"],
+["검색 품질 평가","Retrieval evaluation","검색된 정보의 관련성과 근거의 충분성을 확인한다","Assess relevance and sufficiency of retrieved evidence"]]],
+["Foundry 음성 에이전트","Get started with voice agents in Microsoft Foundry",[
+["음성 에이전트","Voice agent","음성 입력과 응답으로 대화하는 에이전트이다","An agent that converses through spoken input and output"],
+["음성 설정","Voice configuration","에이전트의 출력 음성을 지정한다","Specify the agent's output voice"],
+["에이전트 지침","Agent instructions","에이전트의 역할과 응답 방식을 정의한다","Define an agent's role and response behavior"],
+["대화 테스트","Conversation testing","사용자 발화에 대한 에이전트 반응을 시험한다","Test agent responses to user utterances"],
+["지연 시간","Latency","사용자가 요청한 시점부터 응답까지 걸리는 시간이다","Time between a user request and response"]]]
+];
+const source=["https://learn.microsoft.com/ko-kr/training/paths/ai-concepts/","https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents///"];
+const bank=[];
+const shift=(a,n)=>a.slice(n%a.length).concat(a.slice(0,n%a.length));
+modules.forEach((m,mi)=>{
+ const c=m[2];
+ c.forEach((x,i)=>{
+ const others=shift(c.filter(y=>y!==x),i).slice(0,3);
+ const add=(type,k,e,options,correct,ex,ee,group="module")=>bank.push({id:mi+"-"+bank.length,m:mi,type,k,e,options,correct,ex,ee,group});
+ const term=y=>[y[0],y[1]],def=y=>[y[2],y[3]];
+ const exp=x[0]+": "+x[2],eng=x[1]+": "+x[3];
+ add("single","다음 설명에 해당하는 개념은? "+x[2],"Which concept matches this description? "+x[3],[x,...others].map(term),[0],exp,eng);
+ if(mi!==0||i<2) add("single",x[0]+"의 설명으로 가장 적절한 것은?", "Which best describes "+x[1]+"?",[x,...others].map(def),[0],exp,eng);
+ const isTrue=i%2===0, y=isTrue?x:others[0];
+ add("tf",x[0]+" — "+y[2]+". 이 설명은 옳다.",x[1]+" — "+y[3]+". This is correct.",[["O (참)","True"],["X (거짓)","False"]],[isTrue?0:1],exp,eng);
+ add("multi","다음 중 올바르게 연결된 두 개념과 설명을 선택하세요.","Select two correctly matched concepts and descriptions.",[[x[0]+" — "+x[2],x[1]+" — "+x[3]],[others[0][0]+" — "+others[0][2],others[0][1]+" — "+others[0][3]],[others[1][0]+" — "+x[2],others[1][1]+" — "+x[3]],[others[2][0]+" — "+others[1][2],others[2][1]+" — "+others[1][3]]],[0,1],exp+"; "+others[0][0]+": "+others[0][2],eng+"; "+others[0][1]+": "+others[0][3]);
+ // Separate review items: paired concept discrimination.
+ const z=c[(i+1)%c.length],w=c[(i+2)%c.length];
+ add("single","요구 사항: "+x[2]+". 다른 요구 사항: "+z[2]+". 순서대로 적합한 개념 조합은?","Requirement: "+x[3]+". Second requirement: "+z[3]+". Which pair fits in order?",[[x[0]+" / "+z[0],x[1]+" / "+z[1]],[z[0]+" / "+x[0],z[1]+" / "+x[1]],[w[0]+" / "+z[0],w[1]+" / "+z[1]],[x[0]+" / "+w[0],x[1]+" / "+w[1]]],[0],exp+"; "+z[0]+": "+z[2],eng+"; "+z[1]+": "+z[3],"mock");
+ if(mi!==0||i<4) add("multi","두 요구 사항을 충족하는 개념을 모두 고르세요: "+x[2]+" / "+z[2],"Select both concepts that satisfy these requirements: "+x[3]+" / "+z[3],[x,z,w,c[(i+3)%c.length]].map(term),[0,1],exp+"; "+z[0]+": "+z[2],eng+"; "+z[1]+": "+z[3],"mock");
+ });
+});
+
+</script><script>
+const app=document.getElementById('app'),langBtn=document.getElementById('lang');let lang='ko', page='home', quiz=null, timer;
+let history={};try{history=JSON.parse(localStorage.getItem('ai901-progress-v1')||'{}')||{}}catch{}
+let storageOK=true;const save=()=>{try{localStorage.setItem('ai901-progress-v1',JSON.stringify(history))}catch{storageOK=false}};
+const t=(k,e)=>lang==='ko'?k:e, tr=q=>t(q.k,q.e), title=m=>m[lang==='ko'?0:1], opt=o=>o[lang==='ko'?0:1];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const match=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const count=()=>Object.keys(history).length, wrong=()=>bank.filter(q=>history[q.id]&&!history[q.id].ok);
+const btn=(label,action,cls='')=>'<button class="'+cls+'" data-act="'+action+'">'+label+'</button>';
+const nav=()=>'<nav class="nav">'+[['home','홈','Home'],['modules','모듈 학습','Modules'],['mock','모의고사','Mock exam'],['wrong','오답노트','Mistakes'],['progress','학습 진도','Progress']].map(([p,k,e])=>btn(t(k,e),'nav:'+p,page===p?'active':'')).join('')+'</nav>';
+function render(){langBtn.textContent=t('English','한국어');document.documentElement.lang=lang;if(quiz){renderQuiz();return}let out=nav();
+if(page==='home'){out+='<section class="hero"><div class="eyebrow">AZURE AI FUNDAMENTALS · STUDY TOOL</div><h1>'+t('AI-901, 한국어로 자신 있게.','Practice AI-901 with confidence.')+'</h1><p>'+t('15개 모듈을 순서대로 학습하고, 실전형 연습과 오답 복습으로 이해도를 점검하세요.','Study 15 modules, practice with mock exams, and review mistakes.')+'</p><div class="row">'+btn(t('모듈 학습 시작','Start learning'),'nav:modules','primary')+btn(t('모의고사 설정','Mock exam'),'nav:mock')+'</div></section><div class="stats">'+[['15',t('학습 모듈','Modules')],['300 + 150',t('개념 기반 연습 문항','Concept-based items')],[count(),t('풀이한 고유 문항','Unique items attempted')],[wrong().length,t('복습할 오답','Mistakes to review')]].map(([v,l])=>'<div class="stat"><strong>'+v+'</strong>'+l+'</div>').join('')+'</div><section class="panel" style="margin-top:20px"><h2>'+t('공식 학습 범위','Official study scope')+'</h2><p>'+t('AI 개념 및 기능 40–45% · Foundry를 이용한 구현 55–60%','AI concepts 40–45% · Foundry implementation 55–60%')+'</p><p class="muted">'+t('자체 작성한 76개 핵심 개념을 여러 문항 구성으로 변형했습니다. 450개 문항은 서로 독립적인 실전 문항이 아니며, 교수자 개별 검토 전의 학습용 초안입니다.','76 original core concepts are transformed into multiple item formats. The 450 items are not independent exam questions and await instructor review.')+'</p></section>';}
+if(page==='modules'||page==='progress'){for(let g=0;g<2;g++){out+='<h2>'+t(g?'과정 2 · Azure AI 구현':'과정 1 · AI 개념',g?'Path 2 · Azure implementation':'Path 1 · AI concepts')+'</h2><div class="grid">';modules.forEach((m,i)=>{if((i<7)!==(g===0))return;let qs=bank.filter(q=>q.m===i&&q.group==='module'),n=qs.filter(q=>history[q.id]).length,c=qs.filter(q=>history[q.id]?.ok).length;out+='<article class="module"><span class="tag">MODULE '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(title(m))+'</h3><p>'+t('20문항 · 최근 정답 ','20 items · Correct ')+c+'/'+n+'</p><div class="bar"><i style="width:'+n/20*100+'%"></i></div><p>'+n+'/20 '+t('완료','attempted')+'</p>'+btn(t('문제 풀기','Practice'),'module:'+i)+'</article>'});out+='</div>'}}
+if(page==='mock'){out+='<section class="panel"><h2>'+t('무작위 모의고사','Random mock exam')+'</h2><p>'+t('종합 문항은 두 개념의 구분과 조합을 묻는 150개 변형 문항입니다. 출제 비중에 근접하게 무작위로 출제합니다.','150 paired-concept items. Random selection approximates official domain weights.')+'</p><div class="row"><label>'+t('문제 수','Questions')+' <select id="amount"><option>20</option><option selected>40</option><option>60</option></select></label><label>'+t('제한 시간(분)','Minutes')+' <select id="minutes"><option>20</option><option selected>40</option><option>60</option></select></label>'+btn(t('시험 시작','Start exam'),'startmock','primary')+'</div><p class="muted">'+t('학습용 백분율 점수이며 공식 환산 점수와 다릅니다.','Practice percentage is not the official scaled score.')+'</p></section>'}
+if(page==='wrong'){let w=wrong();out+='<section class="panel"><h2>'+t('오답노트','Mistake notebook')+' · '+w.length+'</h2>'+ (w.length?btn(t('오답 다시 풀기','Retry mistakes'),'retry','primary'):'<p>'+t('현재 복습할 오답이 없습니다.','No mistakes to review.')+'</p>')+w.map(q=>'<div class="review"><span class="tag">'+esc(title(modules[q.m]))+'</span><p>'+esc(tr(q))+'</p><p class="muted">'+esc(t(q.ex,q.ee))+'</p></div>').join('')+'</section>'}
+app.innerHTML=out+'<footer>'+t('비공식 교육용 사이트 · 공식 문제 복제 없음 · 학습 기록은 현재 브라우저에만 저장됩니다. 오프라인 파일의 저장 지원 여부는 브라우저에 따라 다릅니다.','Unofficial learning tool · No official questions copied · Progress is stored only in this browser. Local file storage support varies by browser.')+(storageOK?'':' · '+t('저장 불가','Storage unavailable'))+'<br><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901/">Microsoft Learn · AI-901 Study Guide</a> · <a href="'+source[0]+'">Path 1</a> · <a href="'+source[1]+'">Path 2</a></footer>'}
+function start(qs,mode,minutes=0){quiz={qs:shuffle(qs).map(q=>({...q,order:shuffle(q.options.map((_,i)=>i))})),mode,i:0,answers:{},checked:{},deadline:minutes?Date.now()+minutes*60000:0,done:false};render();if(minutes){clearInterval(timer);timer=setInterval(()=>{if(!quiz||quiz.done){clearInterval(timer);return}if(Date.now()>=quiz.deadline){finish();return}const el=document.getElementById('clock');if(el)el.textContent=timeLeft()},250)}}
+function timeLeft(){let s=Math.max(0,Math.ceil((quiz.deadline-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function record(q){let a=quiz.answers[q.id]||[];history[q.id]={ok:match(a,q.correct),at:Date.now()};save()}
+function finish(){quiz.qs.forEach(record);quiz.done=true;clearInterval(timer);render()}
+function renderQuiz(){let z=quiz,q=z.qs[z.i],a=z.answers[q.id]||[],checked=z.checked[q.id];let out='<div class="question panel">';
+if(z.done){let n=z.qs.filter(q=>match(z.answers[q.id]||[],q.correct)).length;out+='<span class="tag">'+t('학습 결과','Results')+'</span><div class="score">'+Math.round(n/z.qs.length*100)+'%</div><p>'+n+' / '+z.qs.length+' '+t('정답','correct')+'</p>'+btn(t('학습 메뉴로','Back to menu'),'exit','primary')+z.qs.map(q=>'<div class="review"><b>'+ (match(z.answers[q.id]||[],q.correct)?'✓ ':'✗ ')+esc(tr(q))+'</b><p>'+t('내 답: ','Your answer: ')+esc((z.answers[q.id]||[]).map(i=>opt(q.options[i])).join(' / ')||t('미응답','Unanswered'))+'</p><p>'+t('정답: ','Correct: ')+esc(q.correct.map(i=>opt(q.options[i])).join(' / '))+'</p><p class="muted">'+esc(t(q.ex,q.ee))+'</p></div>').join('');app.innerHTML=out+'</div>';return}
+out+='<div class="row between"><span class="tag">'+esc(title(modules[q.m]))+'</span>'+(z.deadline?'<b id="clock" aria-live="off">'+timeLeft()+'</b>':'')+btn(t('나가기','Exit'),'leave')+'</div><p class="muted">'+t('문제','Question')+' '+(z.i+1)+' / '+z.qs.length+' · '+t('응답','Answered')+' '+Object.values(z.answers).filter(a=>a.length).length+'</p><div class="bar"><i style="width:'+((z.i+1)/z.qs.length*100)+'%"></i></div><h2>'+esc(tr(q))+'</h2><p class="muted">'+(q.type==='multi'?t('정답 2개 선택','Select two answers'):q.type==='tf'?t('O/X 선택','True or false'):t('정답 1개 선택','Select one answer'))+'</p>';
+out+=q.order.map(i=>'<label class="choice '+(checked?(q.correct.includes(i)?'good':a.includes(i)?'bad':''):'')+'"><input name="answer" type="'+(q.type==='multi'?'checkbox':'radio')+'" value="'+i+'" '+(a.includes(i)?'checked':'')+' '+(checked?'disabled':'')+'><span>'+esc(opt(q.options[i]))+'</span></label>').join('');
+if(checked)out+='<div class="feedback"><b>'+ (match(a,q.correct)?t('정답입니다','Correct'):t('오답입니다','Incorrect'))+'</b><p>'+t('정답: ','Correct: ')+esc(q.correct.map(i=>opt(q.options[i])).join(' / '))+'</p><p>'+esc(t(q.ex,q.ee))+'</p><p class="muted">'+t('다른 선택지는 위 개념의 정의 또는 요구 사항과 일치하지 않습니다.','Other choices do not match the concept or requirements.')+'</p></div>';
+out+='<div class="row">'+btn(t('이전','Previous'),'prev')+(z.mode!=='mock'&&!checked?btn(t('정답 확인','Check answer'),'check','primary'):'')+btn(t('다음','Next'),'next','primary')+btn(t('제출 및 결과','Submit & results'),'finish')+'</div><div class="nums">'+z.qs.map((v,i)=>btn(String(i+1),'jump:'+i,(i===z.i?'current ':'')+((z.answers[v.id]||[]).length?'answered':''))).join('')+'</div></div>';app.innerHTML=out;
+app.querySelectorAll('input[name=answer]').forEach(el=>el.addEventListener('change',()=>{z.answers[q.id]=Array.from(app.querySelectorAll('input[name=answer]:checked')).map(x=>Number(x.value));render()}));}
+langBtn.onclick=()=>{lang=lang==='ko'?'en':'ko';render()};app.addEventListener('click',e=>{let b=e.target.closest('button[data-act]');if(!b)return;let [a,v]=b.dataset.act.split(':');if(a==='nav'){page=v;render();return}if(a==='module'){start(bank.filter(q=>q.m===+v&&q.group==='module'),'module');return}if(a==='retry'){start(wrong(),'retry');return}if(a==='startmock'){let n=+document.getElementById('amount').value,m=+document.getElementById('minutes').value,k=Math.round(n*.425);start([...shuffle(bank.filter(q=>q.group==='mock'&&q.m<7)).slice(0,k),...shuffle(bank.filter(q=>q.group==='mock'&&q.m>=7)).slice(0,n-k)],'mock',m);return}if(!quiz)return;let q=quiz.qs[quiz.i];if(a==='exit'||(a==='leave'&&confirm(t('현재 평가를 종료할까요? 채점하지 않은 응답은 저장되지 않습니다.','Leave quiz? Unmarked answers will not be saved.')))){quiz=null;clearInterval(timer);render();return}if(a==='check'){if(!(quiz.answers[q.id]||[]).length){alert(t('답을 선택하세요.','Select an answer.'));return}quiz.checked[q.id]=true;record(q)}if(a==='prev')quiz.i=Math.max(0,quiz.i-1);if(a==='next')quiz.i=Math.min(quiz.qs.length-1,quiz.i+1);if(a==='jump')quiz.i=+v;if(a==='finish'){if(confirm(t('평가를 제출하시겠습니까? 미응답은 오답 처리됩니다.','Submit? Unanswered items count as incorrect.')))finish();return}render()});render();
+</script></body></html>
